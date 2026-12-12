@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SpendFlow — Spend management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#17243c;--muted:#738096;--line:#e8ebf1;--purple:#6554c0;--purple-soft:#f0eefb;--green:#2e9b72;--green-soft:#eaf7f1;--orange:#de9a45;--orange-soft:#fff4e6;--red:#cf6262;--red-soft:#fdeeee;--sidebar:#18243a;--canvas:#f7f8fb}
+    *{box-sizing:border-box}body{margin:0;font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--canvas)}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}
+    .login{min-height:100vh;display:grid;grid-template-columns:minmax(430px,44%) 1fr}.login-brand{background:var(--sidebar);color:#fff;padding:64px 10%;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+    .login-brand:after{content:"";position:absolute;width:420px;height:420px;border:1px solid rgba(255,255,255,.08);border-radius:50%;right:-220px;bottom:-170px;box-shadow:0 0 0 70px rgba(255,255,255,.025),0 0 0 140px rgba(255,255,255,.018)}
+    .brand{display:flex;align-items:center;gap:11px;font-family:Manrope;font-size:21px;font-weight:800}.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#8c7cf0,#b4aafa);display:grid;place-items:center}.brand-mark svg{width:20px}
+    .login-copy{position:relative;z-index:1;max-width:440px}.login-copy h1{font-family:Manrope;font-size:48px;line-height:1.12;letter-spacing:-2px;margin:0 0 20px}.login-copy p{color:#bdc5d4;font-size:17px;line-height:1.7}
+    .trust-row{display:flex;gap:18px;color:#aab3c4;font-size:13px}.trust-row span{display:flex;align-items:center;gap:7px}.trust-row i{width:7px;height:7px;border-radius:50%;background:#78cda9}
+    .login-panel{display:grid;place-items:center;padding:40px}.login-card{width:min(390px,100%)}.login-card h2{font-family:Manrope;font-size:32px;margin:0 0 8px}.login-card>p{color:var(--muted);margin:0 0 28px}.field{margin-bottom:16px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.field input,.field select,.field textarea{width:100%;border:1px solid #dde2ea;border-radius:9px;padding:12px 13px;background:#fff;outline:none;transition:.15s}.field textarea{resize:vertical;min-height:82px}.field input:focus,.field select:focus,.field textarea:focus{border-color:#8c7cf0;box-shadow:0 0 0 3px rgba(101,84,192,.1)}
+    .primary{border:0;border-radius:9px;background:var(--purple);color:#fff;padding:11px 16px;font-weight:700;box-shadow:0 5px 14px rgba(101,84,192,.18)}.primary.full{width:100%;height:48px;margin-top:5px}.login-options{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;margin-bottom:20px}.login-options label{display:flex;gap:7px;align-items:center}.demo-users{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}.demo-users p{font-size:12px;color:var(--muted);margin:0 0 9px}.demo-list{display:flex;gap:7px}.demo-list button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:7px 9px;font-size:12px}
+    .app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:232px;background:var(--sidebar);color:#fff;padding:24px 18px;display:flex;flex-direction:column;z-index:20}.sidebar .brand{padding:3px 7px 25px}.nav{display:flex;flex-direction:column;gap:4px}.nav button{border:0;background:transparent;color:#aeb7c7;border-radius:8px;padding:11px 12px;text-align:left;font-weight:600;display:flex;align-items:center;gap:11px}.nav button svg{width:18px;height:18px}.nav button.on{background:#313f57;color:#fff}.nav button:hover{background:#25344b;color:#fff}.sidebar-footer{margin-top:auto}.profile{border-top:1px solid rgba(255,255,255,.08);padding:16px 4px 0;display:flex;align-items:center;gap:9px}.avatar{width:36px;height:36px;border-radius:50%;background:#e7e1ff;color:#5546a8;display:grid;place-items:center;font-weight:800}.profile-info{min-width:0;flex:1}.profile-info strong,.profile-info span{display:block}.profile-info strong{font-size:13px}.profile-info span{font-size:11px;color:#9da8ba;text-transform:capitalize}.signout{border:0;background:transparent;color:#9da8ba;font-size:18px;padding:8px}
+    .main{margin-left:232px;min-height:100vh}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px}.topbar h1{font-family:Manrope;font-size:20px;margin:0}.top-actions{display:flex;align-items:center;gap:10px}.icon-btn{width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:9px;display:grid;place-items:center;color:var(--muted)}.content{max-width:1200px;margin:auto;padding:28px 34px 50px}.welcome{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px}.welcome h2{font-family:Manrope;font-size:26px;margin:0 0 4px}.welcome p{margin:0;color:var(--muted)}.secondary{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 13px;font-weight:700;color:var(--ink)}.secondary.danger{color:var(--red)}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px 18px}.stat-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:700}.stat-icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center}.stat-icon.purple{background:var(--purple-soft);color:var(--purple)}.stat-icon.green{background:var(--green-soft);color:var(--green)}.stat-icon.orange{background:var(--orange-soft);color:var(--orange)}.stat-icon.red{background:var(--red-soft);color:var(--red)}.stat strong{display:block;font-family:Manrope;font-size:25px;margin-top:10px}.stat small{color:var(--green);font-weight:700}
+    .grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.75fr);gap:18px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:18px}.card-head{height:58px;border-bottom:1px solid var(--line);padding:0 18px;display:flex;align-items:center;justify-content:space-between}.card-head h3{font-family:Manrope;font-size:14px;margin:0}.link-btn{border:0;background:transparent;color:var(--purple);font-weight:700;font-size:12px}.card-body{padding:18px}
+    table{width:100%;border-collapse:collapse}th{text-align:left;color:#97a0af;font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;border-bottom:1px solid var(--line)}td{font-size:13px;padding:12px;border-bottom:1px solid #f0f2f6}tr:last-child td{border-bottom:0}.table-wrap{overflow-x:auto}.request-title{font-weight:700}.request-meta{color:var(--muted);font-size:11px;margin-top:3px}.tag{display:inline-block;border-radius:20px;padding:5px 8px;font-size:10px;font-weight:800;white-space:nowrap}.tag.Approved,.tag.Completed{color:#277858;background:var(--green-soft)}.tag.Pending\ Approval{color:#99702f;background:var(--orange-soft)}.tag.Rejected{color:#a84d4d;background:var(--red-soft)}.tag.Draft{color:#667189;background:#eef1f5}.tag.over{color:#a84d4d;background:var(--red-soft);margin-left:4px}.priority{font-size:11px;text-transform:capitalize}.priority:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px}.priority.high:before{background:var(--red)}.priority.medium:before{background:var(--orange)}.priority.low:before{background:#67a889}.row-actions{display:flex;gap:5px;justify-content:flex-end}.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 8px;font-size:11px;font-weight:700}.mini.approve{border-color:#bfe3d2;color:var(--green)}.mini.reject{border-color:#efcaca;color:var(--red)}
+    .budget-row{margin-bottom:17px}.budget-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}.budget-label strong{font-size:12px}.budget-label span{color:var(--muted)}.progress{height:7px;background:#edf0f4;border-radius:10px;overflow:hidden}.progress i{display:block;height:100%;border-radius:10px;background:var(--purple)}.progress i.warn{background:var(--orange)}.progress i.over{background:var(--red)}
+    dialog{border:0;border-radius:14px;padding:0;width:min(520px,92vw);box-shadow:0 24px 80px rgba(23,36,60,.22)}dialog::backdrop{background:rgba(17,27,44,.48);backdrop-filter:blur(3px)}.modal-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head h3{font-family:Manrope;margin:0}.close{border:0;background:#f1f3f7;width:30px;height:30px;border-radius:8px;color:var(--muted)}.modal-body{padding:20px}.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:4px}.toast{position:fixed;right:24px;bottom:24px;background:#17243c;color:#fff;border-radius:9px;padding:12px 16px;font-size:13px;box-shadow:0 10px 30px rgba(23,36,60,.2);z-index:50}.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.detail{background:#f7f8fb;border-radius:9px;padding:11px}.detail span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}.detail strong{display:block;font-size:13px;margin-top:4px}.timeline{margin-top:12px}.timeline-row{display:flex;gap:10px;padding:8px 0}.timeline-dot{width:8px;height:8px;border-radius:50%;background:var(--purple);margin-top:5px}.timeline-row strong{font-size:12px}.timeline-row p{margin:2px 0 0;color:var(--muted);font-size:11px}
+    .empty{text-align:center;color:var(--muted);padding:30px}.mobile-menu{display:none}.chart-list{display:flex;flex-direction:column;gap:11px}.chart-row{display:grid;grid-template-columns:110px 1fr 90px;align-items:center;font-size:12px}.chart-bar{height:8px;border-radius:8px;background:#edf0f4}.chart-bar i{display:block;height:100%;border-radius:8px;background:var(--purple)}.chart-row b{text-align:right}
+    @media(max-width:1000px){.stats-grid{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.sidebar{width:74px;padding:24px 12px}.sidebar .brand span{display:none}.sidebar .brand{padding-left:8px}.nav button{font-size:0;justify-content:center}.nav button svg{width:20px}.profile-info,.profile .signout{display:none}.main{margin-left:74px}.profile{justify-content:center}}
+    @media(max-width:680px){.login{grid-template-columns:1fr}.login-brand{display:none}.login-panel{padding:24px}.sidebar{position:fixed;inset:auto 0 0;width:100%;height:64px;padding:8px 10px}.sidebar .brand,.sidebar-footer{display:none}.nav{height:100%;flex-direction:row;justify-content:space-around}.nav button{padding:8px 10px}.nav button svg{display:block}.main{margin:0 0 64px}.topbar{height:58px;padding:0 16px}.content{padding:20px 14px 30px}.welcome h2{font-size:21px}.stats-grid{gap:8px}.stat{padding:13px}.stat strong{font-size:20px}.top-actions{display:none}.grid{display:block}.modal-grid{grid-template-columns:1fr}.chart-row{grid-template-columns:90px 1fr 70px}.mobile-menu{display:block}}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <dialog id="dlg"></dialog>
+  <script>
+    let me=JSON.parse(sessionStorage.getItem('sf')||'null'),page='Dashboard',acts=[];
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+    const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+    const icons={
+      Dashboard:'<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+      Requests:'<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M7 3h10l3 3v15H4V3h3z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+      Vendors:'<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13M7 21v-7h10v7M7 10h.01M12 10h.01M17 10h.01"/></svg>',
+      Budgets:'<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 8.5c-.7-.8-1.8-1.2-3-1.2-1.7 0-3 1-3 2.3 0 3.4 6 1.5 6 4.8 0 1.3-1.3 2.3-3 2.3-1.4 0-2.7-.5-3.5-1.5M12 5v14"/></svg>',
+      Reports:'<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+      Claude:'<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><path d="M5 5l14 14M19 5L5 14"/></svg>'
+    };
+    async function api(op,body={}){
+      const r=await fetch('/api/'+op,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+me?.token},body:JSON.stringify(body)});
+      const j=await r.json();if(!r.ok){toast(j.error||'Something went wrong');throw new Error(j.error)}return j;
+    }
+    function toast(msg){let t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+    function card(title,body,action=''){
+      return `<section class="card"><div class="card-head"><h3>${esc(title)}</h3>${action}</div><div class="card-body">${body}</div></section>`;
+    }
+    function openModal(title,body){
+      dlg.innerHTML=`<div class="modal-head"><h3>${esc(title)}</h3><button class="close" onclick="dlg.close()">×</button></div><div class="modal-body">${body}</div>`;dlg.showModal();
+    }
+    function form(title,fields,done,values={}){
+      openModal(title,`<form id="modalForm">${fields.map(f=>{
+        const [name,label,type='text',opts]=f,value=values[name]??'';
+        if(opts)return `<div class="field"><label>${esc(label||name)}</label><select name="${name}" ${type==='required'?'required':''}>${opts.map(o=>`<option value="${esc(o)}" ${String(value)==String(o)?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+        return `<div class="field"><label>${esc(label||name)}</label>${type==='textarea'?`<textarea name="${name}">${esc(value)}</textarea>`:`<input name="${name}" type="${type}" value="${esc(value)}" ${type==='number'?'min="1"':''} required></div>`}`;
+      }).join('')}<div class="modal-actions"><button type="button" class="secondary" onclick="dlg.close()">Cancel</button><button class="primary" type="submit">Save changes</button></div></form>`);
+      modalForm.onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries([...new FormData(modalForm)].filter(([,v])=>v!==''));try{await done(data);dlg.close();await render();toast('Changes saved successfully')}catch{}};
+    }
+    function budgetBars(list){
+      if(!list?.length)return '<div class="empty">No budgets configured</div>';
+      return list.map(x=>{const pct=x.limit?Math.round(x.used/x.limit*100):0;return `<div class="budget-row"><div class="budget-label"><strong>${esc(x.department)}</strong><span>${inr(x.remaining)} remaining</span></div><div class="progress"><i class="${x.overspent?'over':pct>80?'warn':''}" style="width:${Math.min(pct,100)}%"></i></div></div>`}).join('');
+    }
+    function table(headers,rows,empty='No records found'){
+      if(!rows.length)return `<div class="empty">${empty}</div>`;
+      return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+    async function render(){
+      if(!me){
+        app.innerHTML=`<div class="login"><aside class="login-brand"><div class="brand"><div class="brand-mark"><svg fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path d="M5 18V9m7 9V5m7 13v-6"/></svg></div><span>SpendFlow</span></div><div class="login-copy"><h1>Spend smarter.<br>Approve faster.</h1><p>One connected workspace for purchase requests, budgets, approvals and spending insights.</p></div><div class="trust-row"><span><i></i>Role-based access</span><span><i></i>Audit trail</span></div></aside><main class="login-panel"><section class="login-card"><h2>Welcome back</h2><p>Sign in to your SpendFlow workspace.</p><form id="loginForm"><div class="field"><label>Email address</label><input name="email" type="email" value="employee@spendflow.demo" required></div><div class="field"><label>Password</label><input name="password" type="password" value="demo1234" required></div><div class="login-options"><label><input type="checkbox" checked> Remember me</label><span>Demo workspace</span></div><button class="primary full">Sign in</button></form><div class="demo-users"><p>Quick sign in</p><div class="demo-list"><button data-role="employee">Employee</button><button data-role="manager">Manager</button><button data-role="finance">Finance</button></div></div></section></main></div>`;
+        loginForm.onsubmit=async e=>{e.preventDefault();try{me=await api('login',Object.fromEntries(new FormData(loginForm)));sessionStorage.setItem('sf',JSON.stringify(me));await render()}catch(e){}};
+        document.querySelectorAll('[data-role]').forEach(b=>b.onclick=async()=>{me=await api('login',{email:b.dataset.role+'@spendflow.demo',password:'demo1234'}).catch(()=>null);if(me){sessionStorage.setItem('sf',JSON.stringify(me));render()}});
+        return;
+      }
+      const role=me.user.role,boss=role!=='employee';
+      const navItems=[['Dashboard','Dashboard'],['Requests','Requests'],['Vendors','Vendors'],['Budgets','Budgets'],...(boss?[['Reports','Reports']]:[]),['Claude','Connect Claude']];
+      app.innerHTML=`<div class="app"><aside class="sidebar"><div class="brand"><div class="brand-mark"><svg fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path d="M5 18V9m7 9V5m7 13v-6"/></svg></div><span>SpendFlow</span></div><nav class="nav">${navItems.map(([p,label])=>`<button class="${p===page?'on':''}" data-page="${p}">${icons[p==='Claude'?'Claude':p]}<span>${label}</span></button>`).join('')}</nav><div class="sidebar-footer"><div class="profile"><div class="avatar">${esc(me.user.name[0])}</div><div class="profile-info"><strong>${esc(me.user.name)}</strong><span>${esc(role)}</span></div><button class="signout" id="signout" title="Sign out">↪</button></div></div></aside><div class="main"><header class="topbar"><h1>${page==='Claude'?'Integrations':page}</h1><div class="top-actions"><button class="icon-btn" title="Notifications">♢</button></div></header><main class="content" id="content"></main></div></div>`;
+      document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=b.dataset.page;render()});signout.onclick=()=>{me=null;sessionStorage.clear();page='Dashboard';render()};
+      if(page==='Dashboard'||page==='Requests')await renderRequests();
+      else if(page==='Vendors')await renderVendors();
+      else if(page==='Budgets')await renderBudgets();
+      else if(page==='Reports')await renderReports();
+      else await renderClaude();
+    }
+    async function requestForm(r){
+      const b=await api('get_budget_status');
+      form(r?'Edit purchase request':'Create purchase request',[['title','Request title','text'],['description','Description','textarea'],['department','Department','required',b.map(x=>x.department)],['quantity','Quantity','number'],['amount','Total amount (₹)','number'],['priority','Priority','required',['low','medium','high']],['vendor_id','Vendor ID (optional)','number'],['submit','Submit for approval','required',['yes','no']]],async d=>{
+        d.quantity=Number(d.quantity);d.amount=Number(d.amount);d.submit=d.submit==='yes';if(d.vendor_id)d.vendor_id=Number(d.vendor_id);
+        await api(r?'update_purchase_request':'create_purchase_request',{...d,...(r?{id:r.id}:{})});
+      },r||{priority:'medium',submit:'yes'});
+    }
+    async function viewRequest(id){
+      const r=await api('get_purchase_request',{id});
+      openModal(r.title,`<div class="detail-grid"><div class="detail"><span>Department</span><strong>${esc(r.department)}</strong></div><div class="detail"><span>Total amount</span><strong>${inr(r.amount)}</strong></div><div class="detail"><span>Status</span><strong>${esc(r.status)}</strong></div></div><p style="color:var(--muted);font-size:13px">${esc(r.description||'No description provided')}</p><h4>Approval history</h4><div class="timeline">${r.history.map(h=>`<div class="timeline-row"><div class="timeline-dot"></div><div><strong>${esc(h.action)} · ${esc(h.name)}</strong><p>${esc(h.comment||'No comment')}</p></div></div>`).join('')||'<div class="empty">No activity yet</div>'}</div><div class="modal-actions"><button class="secondary" onclick="dlg.close()">Close</button></div>`);
+    }
+    function requestRows(list){
+      const boss=me.user.role!=='employee';
+      return table(['Request','Department','Amount','Priority','Status',''],list.map(r=>{
+        const editable=['Draft','Pending Approval','Rejected'].includes(r.status);
+        let actions=`<div class="row-actions"><button class="mini" onclick="window.viewRequest(${r.id})">View</button>`;
+        if(editable)actions+=`<button class="mini" onclick="window.requestForm(${JSON.stringify(r).replace(/"/g,'&quot;')})">Edit</button>`;
+        if(r.status==='Draft')actions+=`<button class="mini reject" onclick="window.deleteRequest(${r.id})">Delete</button>`;
+        if(boss&&r.status==='Pending Approval')actions+=`<button class="mini approve" onclick="window.decideRequest(${r.id},'approve_purchase_request')">Approve</button><button class="mini reject" onclick="window.decideRequest(${r.id},'reject_purchase_request')">Reject</button>`;
+        if(me.user.role==='finance'&&r.status==='Approved')actions+=`<button class="mini" onclick="window.expenseRequest(${r.id},${r.amount})">Expense</button>`;
+        actions+='</div>';return [`<div class="request-title">${esc(r.title)}</div><div class="request-meta">#${r.id} · ${r.quantity} units</div>`,esc(r.department),`<strong>${inr(r.amount)}</strong>`,`<span class="priority ${r.priority}">${esc(r.priority)}</span>`,`<span class="tag ${r.status}">${r.status}</span>${r.over_budget?' <span class="tag over">Over budget</span>':''}`,actions];
+      }),'No purchase requests yet');
+    }
+    window.viewRequest=viewRequest;
+    window.requestForm=requestForm;
+    window.deleteRequest=async id=>{if(confirm('Delete this draft request?')){await api('delete_purchase_request',{id});await render();toast('Request deleted')}};
+    window.decideRequest=(id,op)=>form(op==='approve_purchase_request'?'Approve request':'Reject request',[['comment','Comment',op==='reject_purchase_request'?'text':'textarea']],async d=>{await api(op,{id,...d})},{});
+    window.expenseRequest=(id,amount)=>form('Record expense',[['amount','Amount (₹)','number'],['category','Category','text']],async d=>{d.amount=Number(d.amount);await api('record_expense',{request_id:id,...d})},{amount});
+    async function renderRequests(){
+      const list=await api('list_purchase_requests');
+      content.innerHTML=`<div class="welcome"><div><h2>${page==='Dashboard'?'Good morning, '+esc(me.user.name):'Purchase requests'}</h2><p>${page==='Dashboard'?'Here is an overview of your spending workspace.':'Create and track purchase requests.'}</p></div><button class="primary" onclick="requestForm()">＋ New request</button></div>`;
+      if(page==='Requests'){content.innerHTML+=card('All purchase requests',requestRows(list));return}
+      const b=await api('get_budget_status'),rep=me.user.role!=='employee'?await api('generate_spending_report'):null,n=s=>list.filter(r=>s.includes(r.status)).length;
+      const totalSpent=rep?`<div class="stat"><div class="stat-head"><span>Total spent</span><div class="stat-icon purple">₹</div></div><strong>${inr(rep.totals.spent)}</strong></div>`:'';
+      let recentExpenses='';
+      if(rep){
+        const expenseRows=rep.expenses.slice(0,5).map(e=>[e.date,esc(e.title),esc(e.department),'<strong>'+inr(e.amount)+'</strong>']);
+        recentExpenses=card('Recent expenses',table(['Date','Request','Department','Amount'],expenseRows,'No expenses yet'));
+      }
+      const monthly=rep ? card('Monthly spending',chart(rep.monthly)) : '';
+      content.innerHTML+=`<div class="stats-grid">${totalSpent}<div class="stat"><div class="stat-head"><span>Approved</span><div class="stat-icon green">✓</div></div><strong>${n(['Approved','Completed'])}</strong></div><div class="stat"><div class="stat-head"><span>Pending</span><div class="stat-icon orange">◷</div></div><strong>${n(['Pending Approval'])}</strong></div><div class="stat"><div class="stat-head"><span>Rejected</span><div class="stat-icon red">×</div></div><strong>${n(['Rejected'])}</strong></div></div><div class="grid"><div>${card('Recent requests',requestRows(list.slice(0,6)),'<button class="link-btn" onclick="page=Requests;render()">View all</button>')}${recentExpenses}</div><div>${card('Department budgets',budgetBars(b))}${monthly}</div></div>`;
+    }
+    function chart(list){
+      if(!list?.length)return '<div class="empty">No spending yet</div>';const max=Math.max(...list.map(x=>x.value));
+      return `<div class="chart-list">${list.map(x=>`<div class="chart-row"><span>${esc(x.label)}</span><div class="chart-bar"><i style="width:${x.value/max*100}%"></i></div><b>${inr(x.value)}</b></div>`).join('')}</div>`;
+    }
+    async function renderVendors(){
+      const v=await api('list_vendors'),boss=me.user.role!=='employee';
+      const edit=x=>form(x?'Edit vendor':'Add vendor',[['name','Vendor name','text'],['email','Email','email'],['phone','Phone','tel'],['quotation','Quotation','textarea']],async d=>{await api('create_vendor',{...d,...(x?{id:x.id}:{})})},x||{});
+      content.innerHTML=`<div class="welcome"><div><h2>Vendors</h2><p>Manage supplier details and quotations.</p></div><button class="primary" onclick="window.editVendor()">＋ Add vendor</button></div>`+card('Vendor directory',table(['Vendor','Contact','Quotation',''],v.map(x=>[`<strong>${esc(x.name)}</strong>`,`<div>${esc(x.email||'—')}</div><div class="request-meta">${esc(x.phone||'')}</div>`,esc(x.quotation||'—'),boss?`<button class="mini" onclick="window.editVendor(${JSON.stringify(x).replace(/"/g,'&quot;')})">Edit</button>`:'']),'No vendors added yet'));
+      window.editVendor=x=>edit(x);
+    }
+    async function renderBudgets(){
+      const b=await api('get_budget_status');
+      content.innerHTML=`<div class="welcome"><div><h2>Department budgets</h2><p>Set and monitor spend limits.</p></div>${me.user.role==='finance'?'<button class="primary" onclick="window.setBudget()">＋ Set budget</button>':''}</div>`;
+      const budgetRows=b.map(x=>{
+        const pct=x.limit?Math.round(x.used/x.limit*100):0;
+        const usage=pct+'%'+(x.overspent?' <span class="tag over">Over</span>':'');
+        return [esc(x.department),inr(x.limit),inr(x.used),'<strong>'+inr(x.remaining)+'</strong>',usage];
+      });
+      content.innerHTML+=`<div class="grid"><div>${card('Budget overview',table(['Department','Limit','Used','Remaining','Usage'],budgetRows))}</div><div>${card('Budget utilization',budgetBars(b))}</div></div>`;
+      window.setBudget=()=>form('Set department budget',[['department','Department','text'],['limit','Budget limit (₹)','number']],async d=>{d.limit=Number(d.limit);await api('set_department_budget',d)});
+    }
+    async function renderReports(){
+      const r=await api('generate_spending_report');
+      content.innerHTML=`<div class="welcome"><div><h2>Spending reports</h2><p>Track expenses and approval performance.</p></div><button class="secondary" onclick="window.exportCsv()">⇩ Export CSV</button></div><div class="stats-grid"><div class="stat"><div class="stat-head"><span>Total spent</span><div class="stat-icon purple">₹</div></div><strong>${inr(r.totals.spent)}</strong></div><div class="stat"><div class="stat-head"><span>Approved</span><div class="stat-icon green">${r.totals.approved}</div></div><strong>${r.totals.approved}</strong></div><div class="stat"><div class="stat-head"><span>Pending</span><div class="stat-icon orange">${r.totals.pending}</div></div><strong>${r.totals.pending}</strong></div><div class="stat"><div class="stat-head"><span>Avg. turnaround</span><div class="stat-icon red">⌁</div></div><strong>${r.totals.turnaround_hours??'—'}h</strong></div></div><div class="grid"><div>${card('Expense history',table(['Date','Request','Department','Category','Amount'],r.expenses.map(e=>[e.date,esc(e.title),esc(e.department),esc(e.category),`<strong>${inr(e.amount)}</strong>`]),'No expenses recorded'))}</div><div>${card('Vendor spending',chart(r.by_vendor))}${card('Department spending',chart(r.by_department))}</div></div>`;
+      window.exportCsv=()=>{const rows=r.expenses,cells=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';const blob=new Blob([['date,title,department,category,amount',...rows.map(x=>[x.date,x.title,x.department,x.category,x.amount].map(cells).join(','))].join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='spendflow-expenses.csv';a.click()};
+    }
+    async function renderClaude(){
+      content.innerHTML=`<div class="welcome"><div><h2>Connect Claude</h2><p>Use SpendFlow directly from Claude.</p></div></div>`+card('Custom connector',`<p style="color:var(--muted);font-size:13px">Add this private MCP URL as a custom connector. This URL acts as ${esc(me.user.name)}—keep it private.</p><div class="field"><label>Connector URL</label><input id="mcpUrl" readonly value="${esc(me.mcpUrl)}"></div><button class="primary" onclick="navigator.clipboard.writeText(mcpUrl.value);toast('Connector URL copied')">Copy URL</button><div style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><strong style="font-size:13px">Example prompt</strong><p style="color:var(--muted);font-size:12px;margin-bottom:0">“Create a high-priority IT purchase request for 5 laptops totaling ₹300,000 and submit it for approval.”</p></div>`);
+    }
+    render();
+  </script>
+</body>
+</html>

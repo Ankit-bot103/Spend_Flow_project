@@ -1,0 +1,1 @@
+{"name":"spendflow","type":"module","scripts":{"start":"tsx server.ts","test":"tsx test.ts"},"dependencies":{"@electric-sql/pglite":"^0.2","@modelcontextprotocol/sdk":"^1","express":"^4","pg":"^8","tsx":"^4","zod":"^3"}}
