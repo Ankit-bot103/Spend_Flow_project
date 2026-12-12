@@ -14,6 +14,12 @@ async function auth(token = ''): Promise<User | undefined> {
   if (a.length === b.length && timingSafeEqual(a, b)) return (await q('select * from users where id=$1', [id]))[0];
 }
 const app = express(); app.use(express.json({ limit: '50kb' })); app.use(express.static('public'));
+app.use((_, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+app.get('/api/health', (_, res) => res.json({ status: 'ok' }));
 
 app.post('/api/login', async (req, res) => {
   const [u] = await q('select * from users where email=$1', [String(req.body.email)]);

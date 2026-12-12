@@ -5,6 +5,7 @@ type Op = { d: string; roles?: string[]; write?: boolean; s: z.ZodRawShape; run:
 const fail = (m: string): never => { throw new Error(m) };
 const id = z.coerce.number().int().positive(), money = z.coerce.number().positive().max(1e11), text = z.string().trim().min(1).max(500);
 const MGR = ['manager', 'finance'], FIN = ['finance'];
+const budgetLimit = z.coerce.number().nonnegative().max(1e11);
 
 const dept = async (name: string) => (await q('select id from departments where lower(name)=lower($1)', [name]))[0]?.id ?? fail(`Unknown department "${name}"`);
 const budgets = async () => (await q(`select d.id, d.name department, b.limit_amount::float "limit",
@@ -65,7 +66,8 @@ export const ops: Record<string, Op> = {
    if (a.submit) await submit(a.id, u);
    return get(a.id, u) } },
  delete_purchase_request: { d: 'Delete a never-submitted draft', write: true, s: { id }, run: async (a, u) => {
-   await editable(a.id, u);
+   const r = await editable(a.id, u);
+   if (r.status !== 'Draft' || r.submitted_at) fail('Only never-submitted drafts can be deleted');
    if ((await q('select 1 from approval_history where request_id=$1', [a.id])).length) fail('Requests with audit history cannot be deleted');
    await q('delete from purchase_requests where id=$1', [a.id]); return { deleted: a.id } } },
  approve_purchase_request: { d: 'Approve a pending request (only on explicit user instruction)', roles: MGR, write: true, s: { id, comment: z.string().max(500).optional() }, run: (a, u) => decide(a, u, 'Approved') },
@@ -76,7 +78,7 @@ export const ops: Record<string, Op> = {
    return (await q(a.id ? 'update vendors set name=$1,email=coalesce($2,email),phone=coalesce($3,phone),quotation=coalesce($4,quotation),updated_at=now() where id=$5 returning *'
      : 'insert into vendors(name,email,phone,quotation) values($1,$2,$3,$4) returning *', a.id ? [...p, a.id] : p))[0] ?? fail('Vendor not found') } },
  list_vendors: { d: 'List vendors', s: {}, run: () => q('select * from vendors order by name') },
- set_department_budget: { d: 'Create or update a department budget', roles: FIN, write: true, s: { department: text, limit: money }, run: async a => {
+ set_department_budget: { d: 'Create or update a department budget', roles: FIN, write: true, s: { department: text, limit: budgetLimit }, run: async a => {
    await q('insert into departments(name) select $1 where not exists(select 1 from departments where lower(name)=lower($1))', [a.department]);
    await q('insert into department_budgets(department_id,limit_amount) values($1,$2) on conflict(department_id) do update set limit_amount=$2, updated_at=now()', [await dept(a.department), a.limit]);
    return budgets() } },

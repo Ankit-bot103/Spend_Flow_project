@@ -20,4 +20,14 @@ assert.equal((await post('/api/record_expense', { request_id: a.id, amount: 2950
 const it = (await post('/api/get_budget_status', {}, fin.token)).body.find((x: any) => x.department === 'IT'); assert.equal(it.remaining, 205000);
 assert.equal((await post('/api/generate_spending_report', {}, fin.token)).body.totals.spent, 295000);
 assert.equal((await post('/api/list_vendors', {}, 'bad')).status, 401);
+const draftResult = await client.callTool({ name: 'create_purchase_request', arguments: { title: 'Draft notebook', department: 'HR', quantity: 1, amount: 50000, priority: 'medium' } });
+const draft = JSON.parse((draftResult as any).content[0].text);
+assert.equal(draft.status, 'Draft');
+assert.equal((await post('/api/delete_purchase_request', { id: draft.id }, emp.token)).status, 200);
+const vendor = (await post('/api/create_vendor', { name: 'Minimal Vendor' }, emp.token)).body;
+assert.equal(vendor.name, 'Minimal Vendor');
+assert.equal((await post('/api/set_department_budget', { department: 'Legal', limit: 0 }, fin.token)).status, 200);
+const legal = (await post('/api/get_budget_status', {}, fin.token)).body.find((x: any) => x.department === 'Legal');
+assert.equal(legal.limit, 0);
+assert.equal(legal.remaining, 0);
 console.log('ALL TESTS PASSED'); process.exit(0);

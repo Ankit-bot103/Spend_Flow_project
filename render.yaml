@@ -1,0 +1,25 @@
+databases:
+  - name: spendflow-db
+    databaseName: spendflow
+    user: spendflow
+    plan: free
+
+services:
+  - type: web
+    name: spendflow
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: spendflow-db
+          property: connectionString
+      - key: APP_SECRET
+        generateValue: true
+      - key: DEMO_PASSWORD
+        sync: false

@@ -60,7 +60,8 @@
       openModal(title,`<form id="modalForm">${fields.map(f=>{
         const [name,label,type='text',opts]=f,value=values[name]??'';
         if(opts)return `<div class="field"><label>${esc(label||name)}</label><select name="${name}" ${type==='required'?'required':''}>${opts.map(o=>`<option value="${esc(o)}" ${String(value)==String(o)?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
-        return `<div class="field"><label>${esc(label||name)}</label>${type==='textarea'?`<textarea name="${name}">${esc(value)}</textarea>`:`<input name="${name}" type="${type}" value="${esc(value)}" ${type==='number'?'min="1"':''} required></div>`}`;
+        const optional=type.startsWith('optional-'),budget=type==='budget-number',inputType=optional?type.slice(9):(budget?'number':type);
+        return `<div class="field"><label>${esc(label||name)}</label>${inputType==='textarea'?`<textarea name="${name}">${esc(value)}</textarea>`:`<input name="${name}" type="${inputType}" value="${esc(value)}" ${inputType==='number'?(budget?'min="0"':'min="1"'):''} ${optional?'':'required'}></div>`}`;
       }).join('')}<div class="modal-actions"><button type="button" class="secondary" onclick="dlg.close()">Cancel</button><button class="primary" type="submit">Save changes</button></div></form>`);
       modalForm.onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries([...new FormData(modalForm)].filter(([,v])=>v!==''));try{await done(data);dlg.close();await render();toast('Changes saved successfully')}catch{}};
     }
@@ -76,7 +77,7 @@
       if(!me){
         app.innerHTML=`<div class="login"><aside class="login-brand"><div class="brand"><div class="brand-mark"><svg fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path d="M5 18V9m7 9V5m7 13v-6"/></svg></div><span>SpendFlow</span></div><div class="login-copy"><h1>Spend smarter.<br>Approve faster.</h1><p>One connected workspace for purchase requests, budgets, approvals and spending insights.</p></div><div class="trust-row"><span><i></i>Role-based access</span><span><i></i>Audit trail</span></div></aside><main class="login-panel"><section class="login-card"><h2>Welcome back</h2><p>Sign in to your SpendFlow workspace.</p><form id="loginForm"><div class="field"><label>Email address</label><input name="email" type="email" value="employee@spendflow.demo" required></div><div class="field"><label>Password</label><input name="password" type="password" value="demo1234" required></div><div class="login-options"><label><input type="checkbox" checked> Remember me</label><span>Demo workspace</span></div><button class="primary full">Sign in</button></form><div class="demo-users"><p>Quick sign in</p><div class="demo-list"><button data-role="employee">Employee</button><button data-role="manager">Manager</button><button data-role="finance">Finance</button></div></div></section></main></div>`;
         loginForm.onsubmit=async e=>{e.preventDefault();try{me=await api('login',Object.fromEntries(new FormData(loginForm)));sessionStorage.setItem('sf',JSON.stringify(me));await render()}catch(e){}};
-        document.querySelectorAll('[data-role]').forEach(b=>b.onclick=async()=>{me=await api('login',{email:b.dataset.role+'@spendflow.demo',password:'demo1234'}).catch(()=>null);if(me){sessionStorage.setItem('sf',JSON.stringify(me));render()}});
+        document.querySelectorAll('[data-role]').forEach(b=>b.onclick=async()=>{me=await api('login',{email:b.dataset.role+'@spendflow.demo',password:loginForm.elements.password.value}).catch(()=>null);if(me){sessionStorage.setItem('sf',JSON.stringify(me));render()}});
         return;
       }
       const role=me.user.role,boss=role!=='employee';
@@ -91,8 +92,8 @@
     }
     async function requestForm(r){
       const b=await api('get_budget_status');
-      form(r?'Edit purchase request':'Create purchase request',[['title','Request title','text'],['description','Description','textarea'],['department','Department','required',b.map(x=>x.department)],['quantity','Quantity','number'],['amount','Total amount (₹)','number'],['priority','Priority','required',['low','medium','high']],['vendor_id','Vendor ID (optional)','number'],['submit','Submit for approval','required',['yes','no']]],async d=>{
-        d.quantity=Number(d.quantity);d.amount=Number(d.amount);d.submit=d.submit==='yes';if(d.vendor_id)d.vendor_id=Number(d.vendor_id);
+      form(r?'Edit purchase request':'Create purchase request',[['title','Request title','text'],['description','Description','textarea'],['department','Department','required',b.map(x=>x.department)],['quantity','Quantity','number'],['amount','Total amount (₹)','number'],['priority','Priority','required',['low','medium','high']],['vendor_id','Vendor ID (optional)','optional-number'],['submit','Submit for approval','required',['yes','no']]],async d=>{
+        d.quantity=Number(d.quantity);d.amount=Number(d.amount);d.submit=d.submit==='yes';if(d.vendor_id)d.vendor_id=Number(d.vendor_id);else delete d.vendor_id;
         await api(r?'update_purchase_request':'create_purchase_request',{...d,...(r?{id:r.id}:{})});
       },r||{priority:'medium',submit:'yes'});
     }
@@ -137,7 +138,7 @@
     }
     async function renderVendors(){
       const v=await api('list_vendors'),boss=me.user.role!=='employee';
-      const edit=x=>form(x?'Edit vendor':'Add vendor',[['name','Vendor name','text'],['email','Email','email'],['phone','Phone','tel'],['quotation','Quotation','textarea']],async d=>{await api('create_vendor',{...d,...(x?{id:x.id}:{})})},x||{});
+      const edit=x=>form(x?'Edit vendor':'Add vendor',[['name','Vendor name','text'],['email','Email','optional-email'],['phone','Phone','optional-tel'],['quotation','Quotation','textarea']],async d=>{Object.keys(d).forEach(k=>{if(d[k]==='')delete d[k]});await api('create_vendor',{...d,...(x?{id:x.id}:{})})},x||{});
       content.innerHTML=`<div class="welcome"><div><h2>Vendors</h2><p>Manage supplier details and quotations.</p></div><button class="primary" onclick="window.editVendor()">＋ Add vendor</button></div>`+card('Vendor directory',table(['Vendor','Contact','Quotation',''],v.map(x=>[`<strong>${esc(x.name)}</strong>`,`<div>${esc(x.email||'—')}</div><div class="request-meta">${esc(x.phone||'')}</div>`,esc(x.quotation||'—'),boss?`<button class="mini" onclick="window.editVendor(${JSON.stringify(x).replace(/"/g,'&quot;')})">Edit</button>`:'']),'No vendors added yet'));
       window.editVendor=x=>edit(x);
     }
@@ -150,7 +151,7 @@
         return [esc(x.department),inr(x.limit),inr(x.used),'<strong>'+inr(x.remaining)+'</strong>',usage];
       });
       content.innerHTML+=`<div class="grid"><div>${card('Budget overview',table(['Department','Limit','Used','Remaining','Usage'],budgetRows))}</div><div>${card('Budget utilization',budgetBars(b))}</div></div>`;
-      window.setBudget=()=>form('Set department budget',[['department','Department','text'],['limit','Budget limit (₹)','number']],async d=>{d.limit=Number(d.limit);await api('set_department_budget',d)});
+      window.setBudget=()=>form('Set department budget',[['department','Department','text'],['limit','Budget limit (₹)','budget-number']],async d=>{d.limit=Number(d.limit);await api('set_department_budget',d)});
     }
     async function renderReports(){
       const r=await api('generate_spending_report');
